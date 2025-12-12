@@ -7,6 +7,7 @@ import authRouter from "./routes/auth.js"
 import itemsRouter from "./routes/items.js"
 import settingsRouter from "./routes/settings.js"
 import uploadRouter from "./routes/upload.js"
+import financeRouter from "./routes/finance.js"
 import { initializeDatabase } from "./database/db.js"
 
 dotenv.config()
@@ -66,6 +67,7 @@ app.use("/api/auth", authRouter)
 app.use("/api/items", itemsRouter)
 app.use("/api/settings", settingsRouter)
 app.use("/api/upload", uploadRouter)
+app.use("/api/finance", financeRouter)
 
 // Error handling middleware
 app.use((err, req, res, next) => {

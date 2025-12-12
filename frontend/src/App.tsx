@@ -12,6 +12,8 @@ import Dashboard from "./pages/Dashboard";
 import AddItem from "./pages/AddItem";
 import EditItem from "./pages/EditItem";
 import Inventory from "./pages/Inventory";
+import WoodInventory from "./pages/WoodInventory";
+import Finance from "./pages/Finance";
 import Settings from "./pages/Settings";
 import AppLayout from "./components/layout/AppLayout";
 import NotFound from "./pages/NotFound";
@@ -45,6 +47,8 @@ const App = () => (
                   <Route path="/add-item" element={<AddItem />} />
                   <Route path="/edit-item/:id" element={<EditItem />} />
                   <Route path="/inventory" element={<Inventory />} />
+                  <Route path="/wood-inventory" element={<WoodInventory />} />
+                  <Route path="/finance" element={<Finance />} />
                   <Route path="/settings" element={<Settings />} />
                 </Route>
                 <Route path="*" element={<NotFound />} />

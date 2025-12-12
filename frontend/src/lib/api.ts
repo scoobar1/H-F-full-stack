@@ -101,7 +101,7 @@ export const uploadAPI = {
   uploadImage: async (file: File) => {
     const formData = new FormData();
     formData.append('image', file);
-    
+
     const token = getToken();
     const headers: HeadersInit = {};
     if (token) {
@@ -155,6 +155,24 @@ export const settingsAPI = {
     return apiRequest<{ message: string }>('/settings', {
       method: 'PUT',
       body: JSON.stringify(updates),
+    });
+  },
+};
+
+// Finance API
+export const financeAPI = {
+  getAll: async () => {
+    return apiRequest<{ transactions: any[] }>('/finance');
+  },
+  create: async (transaction: any) => {
+    return apiRequest<{ message: string; transaction: any }>('/finance', {
+      method: 'POST',
+      body: JSON.stringify(transaction),
+    });
+  },
+  delete: async (id: string) => {
+    return apiRequest<{ message: string }>(`/finance/${id}`, {
+      method: 'DELETE',
     });
   },
 };

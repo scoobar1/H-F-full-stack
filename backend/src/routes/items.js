@@ -27,7 +27,7 @@ router.get("/", authenticateToken, async (req, res, next) => {
     query += " ORDER BY created_at DESC"
 
     const items = await db.all(query, params)
-    
+
     // Parse images JSON strings to arrays
     const itemsWithParsedImages = items.map(item => {
       if (item.images) {
@@ -41,7 +41,7 @@ router.get("/", authenticateToken, async (req, res, next) => {
       }
       return item
     })
-    
+
     res.json({ items: itemsWithParsedImages })
   } catch (error) {
     next(error)
@@ -77,10 +77,14 @@ router.post("/", authenticateToken, async (req, res, next) => {
       quantity,
       unit,
       minLevel,
+      min_level,
       maxLevel,
+      max_level,
       location,
       purchasePrice,
+      purchase_price,
       sellingPrice,
+      selling_price,
       currency,
       category,
       supplier,
@@ -90,6 +94,7 @@ router.post("/", authenticateToken, async (req, res, next) => {
       color,
       notes,
       images,
+      thickness,
     } = req.body
 
     if (!name) {
@@ -111,21 +116,21 @@ router.post("/", authenticateToken, async (req, res, next) => {
       `INSERT INTO items (
         id, user_id, name, sku, description, quantity, unit, min_level, max_level,
         location, purchase_price, selling_price, currency, category, supplier, brand,
-        dimensions, weight, color, notes, images
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        dimensions, weight, color, notes, images, thickness
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         itemId,
         req.userId,
         name,
-        sku || null, // Allow NULL for SKU
+        sku || null,
         description,
         quantity || 0,
         unit || "pieces",
-        minLevel || 0,
-        maxLevel || 0,
+        minLevel || min_level || 0,
+        maxLevel || max_level || 0,
         location,
-        purchasePrice,
-        sellingPrice,
+        purchasePrice || purchase_price || null,
+        sellingPrice || selling_price || null,
         currency || "EGP",
         category,
         supplier,
@@ -135,6 +140,7 @@ router.post("/", authenticateToken, async (req, res, next) => {
         color,
         notes,
         JSON.stringify(images || []),
+        thickness || null,
       ],
     )
 

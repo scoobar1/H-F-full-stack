@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Package, AlertTriangle, TrendingUp, Archive, Search, Plus, Eye, Minus, X } from 'lucide-react';
+import { Package, AlertTriangle, TrendingUp, Archive, Search, Plus, Eye, Minus, X, DollarSign, Layers } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -21,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { itemsAPI } from '@/lib/api';
+import { itemsAPI, financeAPI } from '@/lib/api';
 import { toast } from 'sonner';
 
 interface Item {
@@ -49,10 +49,13 @@ const Dashboard = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filteredItems, setFilteredItems] = useState<Item[]>([]);
   const [showValueModal, setShowValueModal] = useState(false);
+  const [totalPaid, setTotalPaid] = useState(0);
+  const [totalRemaining, setTotalRemaining] = useState(0);
 
   useEffect(() => {
     if (isAuthenticated) {
       fetchItems();
+      fetchFinanceStats();
     }
   }, [isAuthenticated]);
 
@@ -80,6 +83,19 @@ const Dashboard = () => {
       toast.error(error.message || 'Failed to load items');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const fetchFinanceStats = async () => {
+    try {
+      const data = await financeAPI.getAll();
+      const transactions = data.transactions || [];
+      const paid = transactions.reduce((sum: number, t: any) => sum + (t.paid_amount || 0), 0);
+      const remaining = transactions.reduce((sum: number, t: any) => sum + (t.remaining_amount || 0), 0);
+      setTotalPaid(paid);
+      setTotalRemaining(remaining);
+    } catch (error) {
+      console.error('Error fetching finance stats:', error);
     }
   };
 
@@ -199,6 +215,24 @@ const Dashboard = () => {
       onClick: () => setShowValueModal(true),
       cursor: 'cursor-pointer'
     },
+    {
+      title: t('finance.title'),
+      value: `${formatCurrency(totalPaid, 'EGP')} / ${formatCurrency(totalRemaining, 'EGP')}`,
+      icon: DollarSign,
+      trend: t('finance.received') + ' / ' + t('finance.remaining'),
+      color: 'text-green-600',
+      onClick: () => navigate('/finance'),
+      cursor: 'cursor-pointer'
+    },
+    {
+      title: t('nav.woodInventory'),
+      value: t('dashboard.manageWood'),
+      icon: Layers,
+      trend: t('dashboard.woodStock'),
+      color: 'text-amber-600',
+      onClick: () => navigate('/wood-inventory'),
+      cursor: 'cursor-pointer'
+    },
   ];
 
   const getImageUrl = (imagePath?: string) => {
@@ -220,7 +254,7 @@ const Dashboard = () => {
               {t('dashboard.welcome')}, {user?.name}! 👋
             </h1>
             <p className="opacity-90 text-xs sm:text-sm md:text-base">
-              Here's what's happening in your warehouse today
+              {t('dashboard.subtitle')}
             </p>
           </div>
           <Button
@@ -292,7 +326,7 @@ const Dashboard = () => {
                 <p className="text-muted-foreground">{t('dashboard.noRecentItems')}</p>
                 <Button className="mt-4" onClick={() => navigate('/add-item')}>
                   <Plus className="mr-2 h-4 w-4" />
-                  Add First Item
+                  {t('dashboard.addFirstItem')}
                 </Button>
               </div>
             ) : (
